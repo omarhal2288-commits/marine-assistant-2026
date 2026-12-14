@@ -88,8 +88,7 @@ class SalesActivity : Activity() {
     }
 
     private fun readOrders(): JSONArray {
-        val raw = getSharedPreferences("marine_orders", MODE_PRIVATE)
-            .getString("orders", "[]") ?: "[]"
+        val raw = SecureLocalStore.read(this, "marine_orders", "orders", "[]")
         return try {
             JSONArray(raw)
         } catch (_: Exception) {
