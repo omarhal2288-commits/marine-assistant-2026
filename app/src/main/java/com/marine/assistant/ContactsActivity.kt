@@ -193,8 +193,7 @@ class ContactsActivity : Activity() {
     }
 
     private fun loadCustomers() {
-        val raw = getSharedPreferences("marine_customers", MODE_PRIVATE)
-            .getString("customers", "[]") ?: "[]"
+        val raw = SecureLocalStore.read(this, "marine_customers", "customers", "[]")
         try {
             val array = JSONArray(raw)
             for (i in 0 until array.length()) {
@@ -225,8 +224,7 @@ class ContactsActivity : Activity() {
                 put("notes", it.notes)
             })
         }
-        getSharedPreferences("marine_customers", MODE_PRIVATE)
-            .edit().putString("customers", array.toString()).apply()
+        SecureLocalStore.write(this, "marine_customers", "customers", array.toString())
     }
 
     private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) {
