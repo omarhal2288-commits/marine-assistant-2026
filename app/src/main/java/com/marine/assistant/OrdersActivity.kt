@@ -46,8 +46,8 @@ class OrdersActivity : Activity() {
   }.show()
  }
  private fun replace(o:Order){val i=orders.indexOfFirst{it.id==o.id};if(i>=0)orders[i]=o;save();render()}
- private fun load(){try{val a=JSONArray(getSharedPreferences("marine_orders",0).getString("orders","[]"));for(i in 0 until a.length()){val x=a.getJSONObject(i);orders.add(Order(x.optLong("id"),x.optString("customer"),x.optString("phone"),x.optString("item"),x.optDouble("amount"),x.optString("status","جديد")))}}catch(_:Exception){}}
- private fun save(){val a=JSONArray();orders.forEach{o->a.put(JSONObject().put("id",o.id).put("customer",o.customer).put("phone",o.phone).put("item",o.item).put("amount",o.amount).put("status",o.status))};getSharedPreferences("marine_orders",0).edit().putString("orders",a.toString()).apply()}
+ private fun load(){try{val a=JSONArray(SecureLocalStore.read(this,"marine_orders","orders","[]"));for(i in 0 until a.length()){val x=a.getJSONObject(i);orders.add(Order(x.optLong("id"),x.optString("customer"),x.optString("phone"),x.optString("item"),x.optDouble("amount"),x.optString("status","جديد")))}}catch(_:Exception){}}
+ private fun save(){val a=JSONArray();orders.forEach{o->a.put(JSONObject().put("id",o.id).put("customer",o.customer).put("phone",o.phone).put("item",o.item).put("amount",o.amount).put("status",o.status))};SecureLocalStore.write(this,"marine_orders","orders",a.toString())}
  private fun button(root:LinearLayout,label:String,act:()->Unit){root.addView(Button(this).apply{text=label;setOnClickListener{act()}},lp())}
  private fun lp()=LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT)
 }
