@@ -48,7 +48,9 @@ jobs:
           test -n "$KEYSTORE_PASSWORD" || { echo "Missing MARINE_KEYSTORE_PASSWORD"; exit 1; }
           test -n "$KEY_ALIAS" || { echo "Missing MARINE_KEY_ALIAS"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "Missing MARINE_KEY_PASSWORD"; exit 1; }
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/marine-release.keystore"
+          KEYSTORE_BASE64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=')"
+          test -n "$KEYSTORE_BASE64_CLEAN" || { echo "MARINE_KEYSTORE_BASE64 contains no valid Base64 data"; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64_CLEAN" | base64 --decode > "$RUNNER_TEMP/marine-release.keystore"
           test -s "$RUNNER_TEMP/marine-release.keystore"
           keytool -list -keystore "$RUNNER_TEMP/marine-release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "MARINE_KEYSTORE_PATH=$RUNNER_TEMP/marine-release.keystore" >> "$GITHUB_ENV"
