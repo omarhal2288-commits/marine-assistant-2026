@@ -48,7 +48,11 @@ jobs:
           test -n "$KEYSTORE_PASSWORD" || { echo "Missing MARINE_KEYSTORE_PASSWORD"; exit 1; }
           test -n "$KEY_ALIAS" || { echo "Missing MARINE_KEY_ALIAS"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "Missing MARINE_KEY_PASSWORD"; exit 1; }
-          KEYSTORE_BASE64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=')"
+          KEYSTORE_BASE64_RAW="$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]')"
+          KEYSTORE_BASE64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64_RAW" | tr -cd 'A-Za-z0-9+/=')"
+          echo "Keystore Base64 raw characters: ${#KEYSTORE_BASE64_RAW}"
+          echo "Keystore Base64 valid characters: ${#KEYSTORE_BASE64_CLEAN}"
+          echo "Keystore Base64 length modulo 4: $((${#KEYSTORE_BASE64_CLEAN} % 4))"
           test -n "$KEYSTORE_BASE64_CLEAN" || { echo "MARINE_KEYSTORE_BASE64 contains no valid Base64 data"; exit 1; }
           printf '%s' "$KEYSTORE_BASE64_CLEAN" | base64 --decode > "$RUNNER_TEMP/marine-release.keystore"
           test -s "$RUNNER_TEMP/marine-release.keystore"
